@@ -76,22 +76,13 @@ struct SBIM // "Scrollbars and Buttons Internal Management"
 	SBIM()
 	{
 		std::vector<std::string> default_fonts{
-		#if defined(_WIN32)
-			"C:/Windows/Fonts/ARLRDBD.TTF",
-			"C:/Windows/Fonts/constan.ttf",
-			"C:/Windows/Fonts/COOPBL.TTF",
 		
-		#elif defined(__ANDROID__)
-			"/system/fonts/Roboto-Regular.ttf",
-
-		#elif defined(__APPLE__) && defined(__MACH__)
-			"/System/Library/Fonts/Supplemental/Arial.ttf",
-
-		#elif defined(__linux__)
-			"/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
-
-		#endif
-		};
+			#ifdef _WIN32
+				"C:/Windows/Fonts/ARLRDBD.TTF",
+				"C:/Windows/Fonts/constan.ttf",
+				"C:/Windows/Fonts/COOPBL.TTF",
+			#endif
+			};
 
 		for(int i=0; i<m_btns_font_info.size(); ++i)
 		{

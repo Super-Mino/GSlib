@@ -568,19 +568,6 @@ std::string Text_Line::getText() const
 
 
 
-std::string Text_Line::getCursorChar() const
-{
-	if(not m_is_up_to_date)
-	{
-		gs::lastError("||Warning|| in 'Text_Line::getCursorChar()', Text_Line not up to date. [Use 'Text_Line::update()' before.] ");
-		return std::string();
-	}
-
-	return getChar(m_virtual_cursor_pos);
-}
-
-
-
 
 std::string Text_Line::getTextFromBeginToCursor() const
 {
@@ -651,6 +638,37 @@ std::string Text_Line::getChar(int cursor_pos) const
 
 
 	return m_text.substr(stdstringchar_idx, m_chars_byte_count.at(cursor_pos));
+}
+
+
+
+
+
+std::string Text_Line::getCursorChar() const
+{
+	if(not m_is_up_to_date)
+	{
+		gs::lastError("||Warning|| in 'Text_Line::getCursorChar()', Text_Line not up to date. [Use 'Text_Line::update()' before.] ");
+		return std::string();
+	}
+
+	return getChar(m_virtual_cursor_pos);
+}
+
+
+
+
+std::string Text_Line::getCursorPrevChar() const
+{
+	if(not m_is_up_to_date)
+	{
+		gs::lastError("||Warning|| in 'Text_Line::getCursorPrevChar()', Text_Line not up to date. [Use 'Text_Line::update()' before.] ");
+		return std::string();
+	}
+
+	if(m_virtual_cursor_pos == 0) return std::string();
+
+	return getChar(m_virtual_cursor_pos-1);
 }
 
 
@@ -891,7 +909,7 @@ int Text_Line::setMaxCursorPos()
 
 int Text_Line::getMaxCursorPos() const
 {
-	return static_cast<int>(m_chars_width.size()); //Ps: m_chars_width ne comptabilise pas le caractère de fin de ligne. D'ailleur le caractère de fin de ligne est généralement ignoré dans les traitements relatifs à l'affichage.
+	return m_chars_width.size(); //Ps: m_chars_width ne comptabilise pas le caractère de fin de ligne. D'ailleur le caractère de fin de ligne est généralement ignoré dans les traitements relatifs à l'affichage.
 }
 
 
@@ -961,7 +979,7 @@ bool Text_Line::show(Renderer* ren, int start_x, char tabulation_size, Vec2i up_
 		//Le caractère de fin de ligne n'est pas comptabilisé;
 		if(ch == m_end_line_char) break;
 
-		if(hide_the_after_cursor_part and curr_index == m_virtual_cursor_pos) //Ce mode permet de n'afficher que ce qu'il y a avant le curseur.
+		if(hide_the_after_cursor_part and curr_index >= m_virtual_cursor_pos) //Ce mode permet de n'afficher que ce qu'il y a avant le curseur.
 			break;
 
 		if(is_on_multi_bytes_char) //Si on est actuellement en train de compiler les différents 'char' qui composent le caractère courant.
@@ -3503,17 +3521,17 @@ Vec_Bool_Int Text_Window::completeTextInsertion(int start_line_idx, std::string 
 }
 
 
-std::string Text_Window::getText(int line_index)
+std::string Text_Window::getText(int line_index) const
 {
 	std::string text;
 
 	if(line_index < 0)
 	{
-		for(Text_Line& line : m_lines)
+		for(const Text_Line& line : m_lines)
 			text += line.getText();
 	}
 	else
-	if(line_index < int(m_lines.size()))
+	if(line_index < m_lines.size())
 	{
 		return m_lines.at(line_index).getText();
 	}
@@ -3533,6 +3551,15 @@ std::string Text_Window::getCursorChar()
 	return m_lines.at(m_curr_active_line_idx).getCursorChar();
 }
 
+
+std::string Text_Window::getCursorPrevCharInTheLine()
+{
+	if(m_curr_active_line_idx == te::NO_ACTIVE_LINE)
+		return std::string();
+
+	m_lines.at(m_curr_active_line_idx).update(m_tab_size);
+	return m_lines.at(m_curr_active_line_idx).getCursorPrevChar();
+}
 
 
 

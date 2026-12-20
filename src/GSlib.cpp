@@ -4,7 +4,14 @@
 #include <bitset>
 #include <stack>
 
-
+#ifdef _WIN32
+#include <windows.h>
+struct _INTERNAL_USE_setUTF8Console_
+{
+	_INTERNAL_USE_setUTF8Console_() {SetConsoleOutputCP(CP_UTF8);}
+};
+_INTERNAL_USE_setUTF8Console_ _INTERNAL_USE_setUTF8Console_var;
+#endif
 
 
 //Version modifiée le 22/02/26 (à moins d'oubli de modifier cette ligne ou autre).
@@ -1956,7 +1963,7 @@ float avoidObstacle_changeAngle(float entity_move_angle, Circle_Hitbox entity, C
 
 
 
-unsigned int getBytesCountOfUTF8Charac_ByTheCharacHeaderByte(char ch, bool& is_ok)
+int getBytesCountOfUTF8Charac_ByTheCharacHeaderByte(char ch, bool& is_ok)
 {
 	is_ok=true;
 
@@ -1967,23 +1974,23 @@ unsigned int getBytesCountOfUTF8Charac_ByTheCharacHeaderByte(char ch, bool& is_o
 
 	if(byte.at(0) == '0') //C'est un caractère composé d'un seul octet.
 	{
-		return 1u;
+		return 1;
 	}
 	else //Sinon c'est que 'byte.at(0)' c'est (normalement) un '1'.
 	{
 		if(byte.at(1) == '1' and byte.at(2) == '0') //Suite de 'char's composant un caractère utf-8 de deux octets.
 		{
-			return 2u;
+			return 2;
 		}
 		else
 		if(byte.at(1) == '1' and byte.at(2) == '1' and byte.at(3) == '0') //Suite de 'char's composant un caractère utf-8 de trois octets.
 		{
-			return 3u;
+			return 3;
 		}
 		else
 		if(byte.at(1) == '1' and byte.at(2) == '1' and byte.at(3) == '1' and byte.at(4) == '0') //Suite de 'char's composant un caractère utf-8 de quatre octets.
 		{
-			return 4u;
+			return 4;
 		}
 	}
 
@@ -1994,24 +2001,17 @@ unsigned int getBytesCountOfUTF8Charac_ByTheCharacHeaderByte(char ch, bool& is_o
 		is_ok = false;
 	}
 
-	return 0; //Si on arrive ici, et que 'is_ok==true', c'est (probablement) que l'octet reçu est un octet compasant un caractère tout en étant pas le premier octet de ce caractère.
-}
-
-
-unsigned int getBytesCountOfUTF8Charac_ByTheCharacHeaderByte(char ch)
-{
-	bool skip_arg;
-	return getBytesCountOfUTF8Charac_ByTheCharacHeaderByte(ch, skip_arg);
+	return 0; //Si on arrive ici, et que 'is_ok==true', c'est (probablement) que l'octet reçu est un octet composant un caractère tout en étant pas le premier octet de ce caractère.
 }
 
 
 
-unsigned int getUTF8CharsCount(const std::string& str, bool& is_ok)
+int getUTF8CharsCount(const std::string& str, bool& is_ok)
 {
 	//Compte le nombre de caractères UTF-8 dans 'str' (selon la "perception humaine"). Par exemple, "été" contient 5 octets, mais en terme de caractères il n'y en a que 3, alors cette fonction va renvoyer 3.
 
-	unsigned int utf8_chars_count = 0;
-	unsigned int skip = 0;
+	int utf8_chars_count = 0;
+	int skip = 0;
 	is_ok = true;
 
 
@@ -2023,24 +2023,49 @@ unsigned int getUTF8CharsCount(const std::string& str, bool& is_ok)
 			continue;
 		}
 
-		unsigned int curr_char_chars_count = getBytesCountOfUTF8Charac_ByTheCharacHeaderByte(ch, is_ok);
-		if(not is_ok or curr_char_chars_count==0)
+		int curr_char_bytes_count = getBytesCountOfUTF8Charac_ByTheCharacHeaderByte(ch, is_ok);
+		if(not is_ok or curr_char_bytes_count==0)
 			return 0;
 
 		++utf8_chars_count;
-		skip = curr_char_chars_count-1;
+		skip = curr_char_bytes_count-1;
 	}
 
 	return utf8_chars_count;
 }
 
 
-unsigned int getUTF8CharsCount(const std::string& str)
-{
-	bool skip_arg;
-	return getUTF8CharsCount(str, skip_arg);
-}
 
+
+std::vector<std::string> splitStrIntoUTF8Chars(const std::string& str, bool& is_ok)
+{
+	//Permet de récupérer les caractères d'une chaîne de caractères UTF-8 - en effet, en UTF-8, les caractères peuvent être représentés par plus d'un octet.
+
+	std::vector<std::string> utf8_chars;
+	int skip = 0;
+	is_ok = true;
+
+
+	for(int i=0; i<str.size(); i++)
+	{
+		const char& ch = str[i];
+
+		if(skip>0)
+		{
+			--skip;
+			continue;
+		}
+
+		int curr_char_bytes_count = getBytesCountOfUTF8Charac_ByTheCharacHeaderByte(ch, is_ok);
+		if(not is_ok or curr_char_bytes_count==0)
+			return std::vector<std::string>();
+
+		utf8_chars.push_back(str.substr(i, curr_char_bytes_count));
+		skip = curr_char_bytes_count-1;
+	}
+
+	return utf8_chars;
+}
 
 
 

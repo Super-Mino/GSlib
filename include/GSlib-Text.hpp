@@ -233,10 +233,11 @@ class Text_Line
 
 		std::string setText(std::string line);
 		std::string getText() const;
-		std::string getCursorChar() const;
 		std::string getTextFromBeginToCursor() const; //Avec le caractère au niveau du curseur NON inclus.
 		std::string getTextFromCursorToEnd() const; //Avec le caractère au niveau du curseur inclus.
 		std::string getChar(int cursor_pos) const; //UTF-8
+		std::string getCursorChar() const;
+		std::string getCursorPrevChar() const;
 
 		bool setPos(gs::Vec2i pos);
 		gs::Vec2i getPos() const;
@@ -506,8 +507,9 @@ class Text_Window : public Backend__Text_Window
 
 		bool setText(const std::string& text, bool record_this_action=true, Text_Win_Action* out__done_action=nullptr);
 		bool insertText(const std::string& str, bool when_not_have_selection__process_multilines_completion=true, bool record_this_action=true); //Au niveau du curseur de la ligne courante (si présente).
-		std::string getText(int line_index=-1); //`line_index' négative = pour toute les lignes.
+		std::string getText(int line_index=-1) const; //`line_index' négative = pour toute les lignes.
 		std::string getCursorChar();
+		std::string getCursorPrevCharInTheLine();
 		std::string getLineBeginBlank(int line_index) const; //C'est une interface pour la méthode 'Text_Line::getTextBeginBlank()'.
 
 		bool show(Renderer* ren, bool highlight_selected_line=false, std::vector<Rendered_Line_Info>* rendered_lines_info=nullptr, bool hide_the_after_cursor_part=false);
@@ -600,9 +602,9 @@ class Text_Window : public Backend__Text_Window
 
 		bool userResponsabilityMethode__replace_inCurrLineOfEdit(int left_cursor_pos, int right_cursor_pos, const std::string& str, std::string* out=nullptr, bool update_the_line=true);
 
-		std::string copy(bool cut=false); //Si sélection renvoie sélection, sinon si ligne active renvoie ligne active, sinon chaîne vide. Si erreur renvoie chaîne vide.
+		std::string copy(bool cut=false); //Si sélection, renvoie sélection, sinon si ligne active, renvoie ligne active, sinon chaîne vide. Si erreur, renvoie chaîne vide.
 		std::string cut(); //Fait appel à 'Text_Window:copy()' avec 'cut == true'.
-		bool past(const std::string& str); //Fait appel à 'Text_Window::insertText()', et pour résumer le comportement (si je ne m'abuse) : si sélection remplace la sélection, sinon si ligne active insert au niveau du curseur de la ligne active.
+		bool past(const std::string& str); //Fait appel à 'Text_Window::insertText()', et pour résumer le comportement (si je ne m'abuse) : si sélection, remplace la sélection, sinon si ligne active, insert au niveau du curseur de la ligne active.
 
 		bool inverseCodeBlockFoldedState(int block_header_line_idx);
 		bool foldAll(bool fold_all=true, int otherwise__target_depth=0); //'otherwise__target_depth' en 'espaces'.

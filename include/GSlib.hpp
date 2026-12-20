@@ -59,7 +59,7 @@ enum Signe 	{NEGATIVE=-1, POSITIVE=1};
 enum Axis 	{X_AXIS, Y_AXIS};
 
 #define INT_ERR_VAL -10
-
+inline bool _INTERN_b_var_=true; //Pour donner en argument par défaut à des fonctions.
 
 
 template<class T>
@@ -469,10 +469,9 @@ std::vector<gs::Vec2i> AStar_onTileMaze(Vec2i in, Vec2i out, std::function<bool(
 void loadTileMaze(std::vector<int>& maze_, Vec2i maze_size);
 float avoidObstacle_changeAngle(float entity_move_angle, Circle_Hitbox entity, Circle_Hitbox obstacle, float p=2.f);
 
-unsigned int getBytesCountOfUTF8Charac_ByTheCharacHeaderByte(char ch, bool& is_ok);
-unsigned int getBytesCountOfUTF8Charac_ByTheCharacHeaderByte(char ch);
-unsigned int getUTF8CharsCount(const std::string& str, bool& is_ok);
-unsigned int getUTF8CharsCount(const std::string& str);
+int getBytesCountOfUTF8Charac_ByTheCharacHeaderByte(char ch, bool& is_ok=_INTERN_b_var_);
+int getUTF8CharsCount(const std::string& str, bool& is_ok=_INTERN_b_var_);
+std::vector<std::string> splitStrIntoUTF8Chars(const std::string& str, bool& is_ok=_INTERN_b_var_);
 
 bool isFlagPresentIn(int combined_flags, int specifiq_flag);
 
